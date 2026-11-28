@@ -15,6 +15,24 @@ This repository is a base pack: the open method in [METHOD.md](METHOD.md), plus 
 
 [METHOD.md](METHOD.md) is a step-by-step method you can run with your own tools, with checkable acceptance criteria and what each check does and does not prove.
 
+## Utensils
+
+Empty templates and checks for the files the method names. Every check exits 0 on pass and 1 on fail with one reason line. The checks prove the links are present and consistent; they do not prove the tests are good tests or the specification complete.
+
+- `requests.md`: one line per request id with its intent, requester and date (header only).
+- `spec.md`: numbered sections, each with a version, its requirement ids and acceptance criteria (section template).
+- `tests/TEMPLATE.md`: one test record naming its criterion, section and request.
+- `trace/TEMPLATE.md`: the trace report per commit, with gaps listed.
+- `reviews/TEMPLATE.md`: one review per commit with the sections checked and a SHIP or REVISE verdict.
+- `changes.log`: one line per specification or code change, with its section version (header only).
+- `checks/check-requests.sh`: fails a request with a bad id, a repeat, a blank requester or a bad date.
+- `checks/check-spec.sh`: fails a section with no whole-number version, no requirement ids, no criteria, or an unknown request id.
+- `checks/check-trace.sh`: fails a criterion with no test, or a test naming a criterion that spec.md does not list.
+- `checks/check-reviews.sh`: fails a review with no SHIP or REVISE verdict, no sections checked, or a producer reviewing itself.
+- `checks/check-changes-log.sh`: fails a change line with no section, a version that is not whole, or a bad date.
+- `checks/check-trace-report.sh`: fails a trace report with no commit id or a blank count line.
+- `.github/workflows/checks.yml`: runs every script in `checks/` on push.
+
 ## The Pauhu Menu
 
 This repository is one item on [the Pauhu Menu](https://github.com/pauhu), which lists every Pauhu repository and the developer key terms in one place.

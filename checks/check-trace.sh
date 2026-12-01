@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Pauhu Ltd
-# Fails with no acceptance criteria, with no tests, a criterion with no test, a test that names no criterion or section, or a test whose criterion is not in spec.md.
+# Prints SKIP on the empty templates. Fails with tests but no acceptance criteria, with criteria but no tests, a criterion with no test, a test that names no criterion or section, or a test whose criterion is not in spec.md.
 [ -f spec.md ] || { echo "FAIL: spec.md is missing"; exit 1; }
 [ -d tests ] || { echo "FAIL: tests/ is missing"; exit 1; }
 awk '
@@ -12,9 +12,12 @@ FILENAME != "spec.md" && /^Criterion:/ {
   covered[c] = 1; nt++
 }
 END {
+  if (nc == 0 && nt == 0) { print "SKIP: no acceptance criteria or tests yet"; exit 2 }
   if (nc == 0) { print "FAIL: spec.md has no acceptance criteria"; exit 1 }
   if (nt == 0) { print "FAIL: no test names an acceptance criterion (no tests)"; exit 1 }
   for (c in crit) if (!(c in covered)) { printf "FAIL: criterion %s has no test\n", c; exit 1 }
   for (c in covered) if (!(c in crit)) { printf "FAIL: a test names criterion %s which spec.md does not list\n", c; exit 1 }
-}' spec.md tests/*.md || exit 1
+}' spec.md tests/*.md; rc=$?
+[ "$rc" = 2 ] && exit 0
+[ "$rc" = 0 ] || exit 1
 echo "PASS: trace"
